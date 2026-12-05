@@ -3,38 +3,31 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
 
-# Find project directory
 BASE_DIR = Path(__file__).resolve().parent
 
-# Load API key
-load_dotenv(BASE_DIR / ".env", override=True)
+# Load local .env when running on your computer.
+# Render will supply environment variables separately.
+load_dotenv(BASE_DIR / ".env")
 
-API_KEY = os.getenv("GEMINI_API_KEY")
+MODEL_NAME = "gemini-flash-lite-latest"
 
-# Use a current Gemini model
-MODEL_NAME = "gemini-3.5-flash-lite"
-
-client = genai.Client(
-    api_key=API_KEY,
-    http_options=types.HttpOptions(
-        api_version="v1beta"
-    )
-)
 
 def analyze_student(name, attendance, result):
-    """Generate student academic analysis using Gemini."""
+    """Generate academic feedback using Google Gemini."""
 
-    if client is None:
-        return "Gemini API key is missing. Please check your .env file."
+    api_key = os.getenv("GEMINI_API_KEY")
+
+    if not api_key:
+        return (
+            "Gemini AI is not configured. "
+            "Please add GEMINI_API_KEY to the environment variables."
+        )
 
     prompt = f"""
 You are StudentAI, an academic performance assistant.
 
-Analyze this student:
-
-Name: {name}
+Student Name: {name}
 Attendance: {attendance}%
 Internal Marks: {result['internal_60']} / 60
 End Semester Marks: {result['end_sem_40']} / 40
@@ -43,7 +36,7 @@ University Grade: {result['letter_grade']}
 Grade Point: {result['grade_point']}
 Description: {result['description']}
 
-Prepare a personalized academic report with:
+Prepare a personalized academic report containing:
 
 1. Overall Performance Analysis
 2. Academic Strengths
@@ -59,30 +52,21 @@ Attendance is separate from total marks.
 """
 
     try:
-        print("Connecting to Gemini...")
-        print("Selected model:", MODEL_NAME)
+        client = genai.Client(
+            api_key=api_key,
+            http_options={"api_version": "v1beta"}
+        )
 
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
+            model=MODEL_NAME,
             contents=prompt
         )
 
-        if response.text:
-            print("Gemini response generated successfully!")
-            return response.text
+        return response.text or "Gemini returned an empty response."
 
-        return "Gemini returned an empty response."
-
-    except Exception as error:
-        print("GEMINI API ERROR:", repr(error))
-
-        if hasattr(error, "code"):
-            print("ERROR CODE:", error.code)
-
-        if hasattr(error, "message"):
-            print("ERROR MESSAGE:", error.message)
-
+    except Exception:
+        print("Gemini AI request failed.")
         return (
-            "Gemini AI could not generate the report. "
-            "Please check the terminal for the exact error."
+            "AI analysis is temporarily unavailable. "
+            "Your university grade has still been calculated successfully."
         )
