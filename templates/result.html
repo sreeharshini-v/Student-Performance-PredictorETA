@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Grade Result | StudentAI{% endblock %}
+
+{% block content %}
+
+{% set attendance_width = attendance|default(0)|float %}
+{% set internal_width = result['internal_60']|default(0)|float * 100 / 60 %}
+{% set end_sem_width = result['end_sem_40']|default(0)|float * 100 / 40 %}
+
+<div class="page-heading">
+    <p class="eyebrow">
+        AI ANALYSIS COMPLETE - RECORD #{{ record_id }}
+    </p>
+
+    <h1>Student Performance <span>Report</span></h1>
+
+    <p class="muted">
+        Academic performance report for {{ name }}.
+    </p>
+</div>
+
+<section class="result-grid">
+
+    <!-- University Grade -->
+    <article class="panel result-main">
+
+        <p class="eyebrow">UNIVERSITY LETTER GRADE</p>
+
+        <div class="result-category">
+            {{ result['letter_grade'] }}
+        </div>
+
+        <h2>{{ result['description'] }}</h2>
+
+        <div class="score-number">
+            {% if result['total_marks'] is not none %}
+                {{ result['total_marks'] }}
+            {% else %}
+                —
+            {% endif %}
+            <small>/100</small>
+        </div>
+
+        <p class="muted">
+            {% if result['is_special'] %}
+                Special result: {{ result['result_status'] }}
+            {% else %}
+                Calculated university total marks
+            {% endif %}
+        </p>
+
+        <span class="model-tag">
+            Grade Point: {{ result['grade_point'] }}
+        </span>
+
+    </article>
+
+    <!-- Academic Details -->
+    <article class="panel">
+
+        <p class="eyebrow">ACADEMIC DETAILS</p>
+
+        <h2>{{ name }}</h2>
+
+        <!-- Attendance -->
+        <div class="prob-row">
+            <div>
+                <span>Attendance</span>
+                <b>{{ attendance }}%</b>
+            </div>
+
+            <div class="prob-track">
+                <i style="width: {{ attendance_width }}%;"></i>
+            </div>
+        </div>
+
+        <!-- Internal Marks -->
+        <div class="prob-row">
+            <div>
+                <span>Internal Marks</span>
+                <b>{{ result['internal_60'] }} / 60</b>
+            </div>
+
+            <div class="prob-track">
+                <i style="width: {{ internal_width }}%;"></i>
+            </div>
+        </div>
+
+        <!-- End Semester Marks -->
+        <div class="prob-row">
+            <div>
+                <span>End Semester Marks</span>
+                <b>{{ result['end_sem_40'] }} / 40</b>
+            </div>
+
+            <div class="prob-track">
+                <i style="width: {{ end_sem_width }}%;"></i>
+            </div>
+        </div>
+
+        <div class="tip">
+            Total = Internal (60) + End Semester (40)
+        </div>
+
+    </article>
+
+</section>
+
+<!-- Gemini AI Analysis -->
+<section class="panel" style="margin-top: 25px;">
+
+    <p class="eyebrow">POWERED BY GOOGLE GEMINI</p>
+
+    <h2>AI Performance Analysis</h2>
+
+    <p class="muted">
+        Gemini AI analyses student academic information
+        and generates personalized educational feedback.
+    </p>
+
+    <div style="
+        background: #f5f3ff;
+        border-radius: 12px;
+        padding: 22px;
+        margin-top: 18px;
+        color: #25213b;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    ">{% if ai_analysis %}{{ ai_analysis }}{% else %}AI analysis is currently unavailable. Please try again.{% endif %}</div>
+
+    <p class="muted" style="margin-top: 15px;">
+        AI-generated educational guidance.
+        Please verify important academic decisions with your faculty.
+    </p>
+
+</section>
+
+<!-- Navigation -->
+<div class="actions">
+
+    <a class="btn primary" href="{{ url_for('predict') }}">
+        Estimate Another Grade
+    </a>
+
+    <a class="btn secondary" href="{{ url_for('history') }}">
+        View History
+    </a>
+
+    <a class="btn secondary" href="{{ url_for('index') }}">
+        Dashboard
+    </a>
+
+</div>
+
+<p class="disclaimer">
+    University grades are calculated using the provided grading
+    reference table. Google Gemini AI provides additional academic
+    analysis and recommendations. AI-generated feedback does not
+    change the calculated university grade or represent an official
+    university result.
+</p>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | StudentAI{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div>
+    <p class="eyebrow">UNIVERSITY ACADEMIC GRADE ESTIMATOR</p>
+    <h1>Student Performance<br><span>Dashboard</span></h1>
+    <p class="muted">Calculate your total marks and estimate your university letter grade.</p>
+    <a class="btn primary" href="{{ url_for('predict') }}">＋ Estimate my grade</a>
+  </div>
+  <div class="welcome-art"><div class="orbit">✦</div><div class="big-number">100</div><small>60 INTERNAL · 40 END SEM</small></div>
+</section>
+
+<section class="stats-grid">
+  <article class="stat-card"><span>Total grade records</span><strong>{{ stats.total }}</strong><small>Saved student calculations</small></article>
+  <article class="stat-card"><span>Average total marks</span><strong>{{ stats.average }}<em>/100</em></strong><small>Across regular grade records</small></article>
+  <article class="stat-card"><span>Fail (F) records</span><strong>{{ stats.fail }}</strong><small>Total marks below 40</small></article>
+  <article class="stat-card"><span>Grading system</span><strong class="model-value">University scale</strong><small>O, A+, A, B+, B, C, P, F</small></article>
+</section>
+
+<section class="content-grid">
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><p class="eyebrow">GRADE DISTRIBUTION</p><h2>University letter grades</h2></div></div>
+    <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+  </article>
+  <article class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Latest grade calculations</h2></div><a href="{{ url_for('history') }}">View all →</a></div>
+    {% if recent %}
+      <div class="recent-list">
+      {% for item in recent %}{% if item.total_marks is not none or item.letter_grade in ['I','AU','W','AB'] %}
+        <div class="recent-row"><div class="avatar">{{ item.name[0]|upper }}</div><div class="recent-name"><b>{{ item.name }}</b><small>{{ item.total_marks if item.total_marks is not none else item.result_status }} · {{ item.created_at }}</small></div><span class="pill">{{ item.letter_grade }}</span></div>
+      {% endif %}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty"><div class="empty-icon">▤</div><b>No grade records yet</b><p>Your saved grade calculations will appear here.</p><a href="{{ url_for('predict') }}">Calculate your first grade</a></div>
+    {% endif %}
+  </article>
+</section>
+<p class="disclaimer">Attendance is recorded separately and is not included in the 100 marks. Enter expected end-semester marks to estimate a future grade.</p>
+<script>
+const counts = {{ stats.counts|tojson }};
+new Chart(document.getElementById('categoryChart'), {
+  type: 'doughnut',
+  data: { labels: Object.keys(counts), datasets: [{ data: Object.values(counts), backgroundColor: ['#54b99a','#6b9de8','#8b79df','#e4ad61','#d68c77','#b4a0d8','#7fb7b0','#ef8b79'], borderWidth: 0, hoverOffset: 7 }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 18 } } }, cutout: '68%' }
+});
+</script>
+{% endblock %}

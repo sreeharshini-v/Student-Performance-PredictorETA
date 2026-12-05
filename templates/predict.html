@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Grade Estimator | StudentAI{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">UNIVERSITY GRADE ESTIMATOR</p><h1>Estimate your <span>final grade</span></h1><p class="muted">Enter your attendance, internal marks out of 60 and end-semester marks out of 40.</p></div>
+<form class="panel form-panel" method="POST" action="{{ url_for('predict') }}">
+  <div class="form-section-title"><span>01</span><div><h2>Student details</h2><p>Basic student information</p></div></div>
+  <label class="field full">Student name<input name="name" type="text" placeholder="Enter student name" required maxlength="80"></label>
+  <div class="form-section-title"><span>02</span><div><h2>Academic details</h2><p>Enter marks according to your university's assessment pattern</p></div></div>
+  <div class="form-grid">
+    <label class="field">Attendance percentage <small>0–100%</small><input name="attendance" type="number" min="0" max="100" step="0.1" placeholder="e.g. 85" required></label>
+    <label class="field">Internal marks <small>Assignments + mid exams · out of 60</small><input name="internal_60" type="number" min="0" max="60" step="0.1" placeholder="e.g. 48" required></label>
+    <label class="field">End-semester marks <small>Final examination · out of 40</small><input name="end_sem_40" type="number" min="0" max="40" step="0.1" placeholder="e.g. 32" required></label>
+    <label class="field">Result status <small>Select Regular to calculate a grade</small><select name="status"><option value="Regular">Regular – calculate grade</option><option value="I">I – Incomplete</option><option value="AU">AU – Audit</option><option value="W">W – Withdraw</option><option value="AB">AB – Absent</option></select></label>
+  </div>
+  <div class="model-note">✦ Marks calculation: Internal / 60 + End semester / 40 = Total / 100. Attendance is displayed separately.</div>
+  <button class="btn primary submit-btn" type="submit">Calculate university grade →</button>
+</form>
+<p class="disclaimer">For estimation before the final examination, enter your expected end-semester marks. The result is an estimate, not an official university result.</p>
+{% endblock %}
