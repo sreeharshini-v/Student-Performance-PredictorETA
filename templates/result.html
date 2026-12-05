@@ -10,6 +10,7 @@
 {% set end_sem_width = result['end_sem_40']|default(0)|float * 100 / 40 %}
 
 <div class="page-heading">
+
     <p class="eyebrow">
         AI ANALYSIS COMPLETE - NOT SAVED
     </p>
@@ -19,6 +20,7 @@
     <p class="muted">
         Academic performance report for {{ name }}.
     </p>
+
 </div>
 
 <section class="result-grid">
@@ -35,20 +37,25 @@
         <h2>{{ result['description'] }}</h2>
 
         <div class="score-number">
+
             {% if result['total_marks'] is not none %}
                 {{ result['total_marks'] }}
             {% else %}
                 —
             {% endif %}
+
             <small>/100</small>
+
         </div>
 
         <p class="muted">
+
             {% if result['is_special'] %}
                 Special result: {{ result['result_status'] }}
             {% else %}
                 Calculated university total marks
             {% endif %}
+
         </p>
 
         <span class="model-tag">
@@ -57,6 +64,7 @@
 
     </article>
 
+
     <!-- Academic Details -->
     <article class="panel">
 
@@ -64,40 +72,52 @@
 
         <h2>{{ name }}</h2>
 
+
         <!-- Attendance -->
         <div class="prob-row">
+
             <div>
                 <span>Attendance</span>
                 <b>{{ attendance }}%</b>
             </div>
 
-            <div class="prob-track">
-                <i style="width: {{ attendance_width }}%;"></i>
+            <div class="prob-track"
+                 data-width="{{ attendance_width }}">
+                <i></i>
             </div>
+
         </div>
+
 
         <!-- Internal Marks -->
         <div class="prob-row">
+
             <div>
                 <span>Internal Marks</span>
                 <b>{{ result['internal_60'] }} / 60</b>
             </div>
 
-            <div class="prob-track">
-                <i style="width: {{ internal_width }}%;"></i>
+            <div class="prob-track"
+                 data-width="{{ internal_width }}">
+                <i></i>
             </div>
+
         </div>
+
 
         <!-- End Semester Marks -->
         <div class="prob-row">
+
             <div>
                 <span>End Semester Marks</span>
                 <b>{{ result['end_sem_40'] }} / 40</b>
             </div>
 
-            <div class="prob-track">
-                <i style="width: {{ end_sem_width }}%;"></i>
+            <div class="prob-track"
+                 data-width="{{ end_sem_width }}">
+                <i></i>
             </div>
+
         </div>
 
         <div class="tip">
@@ -108,8 +128,9 @@
 
 </section>
 
+
 <!-- Gemini AI Analysis -->
-<section class="panel" style="margin-top: 25px;">
+<section class="panel ai-analysis-panel">
 
     <p class="eyebrow">POWERED BY GOOGLE GEMINI</p>
 
@@ -120,23 +141,21 @@
         and generates personalized educational feedback.
     </p>
 
-    <div style="
-        background: #f5f3ff;
-        border-radius: 12px;
-        padding: 22px;
-        margin-top: 18px;
-        color: #25213b;
-        line-height: 1.8;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    ">{% if ai_analysis %}{{ ai_analysis }}{% else %}AI analysis is currently unavailable. Please try again.{% endif %}</div>
+    <div class="ai-analysis-content">
+        {% if ai_analysis %}
+            {{ ai_analysis }}
+        {% else %}
+            AI analysis is currently unavailable. Please try again.
+        {% endif %}
+    </div>
 
-    <p class="muted" style="margin-top: 15px;">
+    <p class="muted ai-disclaimer">
         AI-generated educational guidance.
         Please verify important academic decisions with your faculty.
     </p>
 
 </section>
+
 
 <!-- Navigation -->
 <div class="actions">
@@ -155,6 +174,7 @@
 
 </div>
 
+
 <p class="disclaimer">
     University grades are calculated using the provided grading
     reference table. Google Gemini AI provides additional academic
@@ -162,5 +182,35 @@
     change the calculated university grade or represent an official
     university result.
 </p>
+
+
+<!-- Progress Bar Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const progressBars = document.querySelectorAll(
+        ".prob-track[data-width]"
+    );
+
+    progressBars.forEach(function (bar) {
+
+        let width = Number(bar.dataset.width);
+
+        if (!Number.isFinite(width)) {
+            width = 0;
+        }
+
+        width = Math.min(100, Math.max(0, width));
+
+        const fill = bar.querySelector("i");
+
+        if (fill) {
+            fill.style.width = width + "%";
+        }
+
+    });
+
+});
+</script>
 
 {% endblock %}
