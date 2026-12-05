@@ -1,27 +1,33 @@
 
 import os
+import logging
 from pathlib import Path
+
 from dotenv import load_dotenv
 from google import genai
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# Load local .env when running on your computer.
-# Render will supply environment variables separately.
+# Load .env locally. Render supplies environment variables separately.
 load_dotenv(BASE_DIR / ".env")
 
-MODEL_NAME = "gemini-flash-lite-latest"
+# Read model name from Render, with a current default.
+MODEL_NAME = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.5-flash-lite"
+).strip()
 
 
 def analyze_student(name, attendance, result):
-    """Generate academic feedback using Google Gemini."""
+    """Generate personalized academic feedback using Google Gemini."""
 
     api_key = os.getenv("GEMINI_API_KEY")
 
     if not api_key:
+        logging.error("GEMINI_API_KEY is missing.")
         return (
             "Gemini AI is not configured. "
-            "Please add GEMINI_API_KEY to the environment variables."
+            "Please configure the API key in Render."
         )
 
     prompt = f"""
@@ -29,6 +35,7 @@ You are StudentAI, an academic performance assistant.
 
 Student Name: {name}
 Attendance: {attendance}%
+
 Internal Marks: {result['internal_60']} / 60
 End Semester Marks: {result['end_sem_40']} / 40
 Total Marks: {result['total_marks']} / 100
@@ -52,20 +59,32 @@ Attendance is separate from total marks.
 """
 
     try:
-        client = genai.Client(
-            api_key=api_key,
-            http_options={"api_version": "v1beta"}
-        )
+        client = genai.Client(api_key=api_key)
+
+        logging.info("Sending student analysis request to Gemini.")
 
         response = client.models.generate_content(
             model=MODEL_NAME,
             contents=prompt
         )
 
-        return response.text or "Gemini returned an empty response."
+        analysis = getattr(response, "text", None)
+
+        if not analysis or not analysis.strip():
+            logging.error("Gemini returned an empty response.")
+            return "Gemini returned an empty response. Please try again."
+
+        logging.info("Gemini analysis generated successfully.")
+
+        return analysis.strip()
 
     except Exception:
-        print("Gemini AI request failed.")
+        # Log the real error in Render without exposing the API key.
+        logging.exception(
+            "Gemini request failed. Model: %s",
+            MODEL_NAME
+        )
+
         return (
             "AI analysis is temporarily unavailable. "
             "Your university grade has still been calculated successfully."
